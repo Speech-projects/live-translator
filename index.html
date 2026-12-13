@@ -157,7 +157,7 @@ body[data-state="live"] #meter, body[data-state="connecting"] #meter{background:
 #meter i{display:block; height:100%; width:0; background:var(--ok); border-radius:3px; transition:width .08s}
 
 .tool{flex:0 0 44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:58px; padding:0; border-radius:14px; background:transparent; color:var(--muted); font-size:11.5px; font-weight:600; position:relative}
-@media (max-width:599px){ .tool > span:not(.aa){display:none} }
+@media (max-width:599px){ body:not(.labels) .tool > span:not(.aa){display:none} }
 @media (min-width:600px){ .tool{flex-basis:72px} }
 .tool svg{display:block}
 .tool .aa{font-size:19px; font-weight:700; line-height:22px; height:22px; color:var(--ink)}
@@ -384,6 +384,7 @@ a{color:var(--accent)}
   <div class="group">
     <label class="chk"><input type="checkbox" id="showEn" checked> <span id="showEnText">Show English</span></label>
     <label class="chk"><input type="checkbox" id="showUk" checked> <span id="showUkText">Show Ukrainian</span></label>
+    <label class="chk"><input type="checkbox" id="labelsOn"> <span>Show button names</span></label>
     <button id="layoutBtn">Side by side</button>
     <button id="subsBtn">Subtitles</button>
     <button id="cleanBtn2">Clean view</button>
@@ -545,7 +546,7 @@ var el = {
   startLabel: $('startLabel'), textBtn: $('textBtn'), textPop: $('textPop'), fsRange: $('fsRange'),
   toast: $('toast'), toastMsg: $('toastMsg'), toastUndo: $('toastUndo'),
   nameA: $('nameA'), nameB: $('nameB'), enBadge: $('enBadge'), ukBadge: $('ukBadge'), enRole: $('enRole'), ukRole: $('ukRole'),
-  typeAdv: $('typeAdv'), micfxOn: $('micfxOn')
+  typeAdv: $('typeAdv'), micfxOn: $('micfxOn'), labelsOn: $('labelsOn')
 };
 
 /* ---------- audio downsampler (also runs inside the AudioWorklet) ---------- */
@@ -1807,6 +1808,7 @@ el.typeBar.addEventListener('submit', async function(e){
   try{ el.typeText.focus(); }catch(e2){}
 });
 try{ if (window.visualViewport){ window.visualViewport.addEventListener('resize', fitTyping); window.visualViewport.addEventListener('scroll', fitTyping); } }catch(e){}
+el.labelsOn.addEventListener('change', function(){ document.body.classList.toggle('labels', el.labelsOn.checked); store.set('labels', el.labelsOn.checked ? '1' : '0'); });
 el.micfxOn.addEventListener('change', function(){
   S.micfx = el.micfxOn.checked; store.set('micfx', S.micfx ? '1' : '0');
   if (S.running && !S.demo) showToast('Mic clean-up changes the next time you tap Start.');
@@ -1923,6 +1925,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.addEventListener)
   if (store.get('flip', '') === '1') setFlip(true);
   el.lockOn.checked = S.lock; syncQuick(); applyLock();
   el.micfxOn.checked = S.micfx;
+  if (store.get('labels', '') === '1'){ el.labelsOn.checked = true; document.body.classList.add('labels'); }
   var fs = parseInt(store.get('fs', ''), 10); if (fs) setFont(fs);
   if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.body.classList.add('standalone');
   var la = store.get('langA', DEFAULT_LANG_A), lb = store.get('langB', DEFAULT_LANG_B);
